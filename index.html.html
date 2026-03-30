@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publicanos — Reserva de Relevamiento EF 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root {
+    --navy:  #1C2938;
+    --navy2: #243444;
+    --navy3: #1a2330;
+    --lime:  #C0D72F;
+    --white: #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #0f1620;
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    color: var(--white);
+  }
+
+  /* BG texture global */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: repeating-linear-gradient(-45deg, rgba(192,215,47,.015) 0, rgba(192,215,47,.015) 1px, transparent 1px, transparent 32px);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--lime);
+    padding: 14px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 10;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-text { font-size: 22px; font-weight: 900; color: var(--navy); letter-spacing: -.5px; }
+  .topbar-badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--lime); background: var(--navy);
+    padding: 6px 12px; border-radius: 2px;
+  }
+
+  /* ── HERO STRIP ── */
+  .hero-strip {
+    background: var(--navy);
+    border-bottom: 2px solid rgba(192,215,47,.15);
+    padding: 48px 40px 40px;
+    position: relative; z-index: 1;
+    max-width: 860px; margin: 0 auto;
+    animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .eyebrow-line { width: 28px; height: 2px; background: var(--lime); }
+  .eyebrow-text { font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--lime); }
+
+  .hero-layout { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .hero-left { flex: 1; }
+
+  h1 { font-size: 36px; font-weight: 900; line-height: 1.08; letter-spacing: -.5px; color: var(--white); }
+  h1 em { font-style: normal; color: var(--lime); }
+
+  .hero-desc {
+    font-size: 13px; font-weight: 500; color: rgba(255,255,255,.48);
+    line-height: 1.65; margin-top: 14px; max-width: 480px;
+  }
+  .hero-desc strong { color: rgba(255,255,255,.75); font-weight: 600; }
+
+  .deadline-box {
+    flex-shrink: 0;
+    background: rgba(192,215,47,.08);
+    border: 1px solid rgba(192,215,47,.25);
+    border-radius: 8px;
+    padding: 20px 24px;
+    text-align: center;
+    min-width: 148px;
+  }
+  .deadline-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.3); margin-bottom: 6px; }
+  .deadline-date { font-size: 28px; font-weight: 900; color: var(--lime); line-height: 1; }
+  .deadline-month { font-size: 13px; font-weight: 700; color: var(--lime); margin-top: 2px; }
+  .deadline-sub { font-size: 9px; font-weight: 600; color: rgba(255,255,255,.28); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 6px; }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    position: relative; z-index: 1;
+    animation: fadeUp .7s .1s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  /* ── INFO PANEL ── */
+  .info-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .info-card {
+    background: var(--navy);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+
+  .info-card-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--lime); margin-bottom: 12px;
+  }
+
+  .callout {
+    border-left: 3px solid var(--lime);
+    background: rgba(192,215,47,.06);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 15px; margin-bottom: 12px;
+  }
+  .callout-source { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: rgba(255,255,255,.28); text-transform: uppercase; margin-bottom: 5px; }
+  .callout-text { font-size: 13px; font-weight: 700; color: var(--white); line-height: 1.45; }
+  .callout-text strong { color: var(--lime); }
+
+  .info-body { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.45); line-height: 1.65; }
+  .info-body strong { color: rgba(255,255,255,.72); font-weight: 600; }
+
+  /* Comparativa */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+  .col { border-radius: 6px; padding: 13px 14px; }
+  .col-bad { background: #181f28; border: 1px solid rgba(210,60,60,.18); }
+  .col-good { background: rgba(192,215,47,.06); border: 1px solid rgba(192,215,47,.2); }
+  .col-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .col-bad .col-title { color: rgba(210,80,80,.75); }
+  .col-good .col-title { color: var(--lime); }
+  .col-item { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+  .col-item:last-child { margin-bottom: 0; }
+  .col-marker { font-size: 11px; font-weight: 700; flex-shrink: 0; line-height: 1.5; }
+  .col-bad .col-marker { color: rgba(210,80,80,.55); }
+  .col-good .col-marker { color: var(--lime); }
+  .col-text { font-size: 11px; font-weight: 500; line-height: 1.45; }
+  .col-bad .col-text { color: rgba(255,255,255,.35); }
+  .col-good .col-text { color: rgba(255,255,255,.65); }
+
+  /* Timeline mini */
+  .tl { display: flex; flex-direction: column; gap: 6px; }
+  .tl-row { display: grid; grid-template-columns: 90px 1fr; border-radius: 5px; overflow: hidden; }
+  .tl-month { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
+  .tl-month.hot { background: var(--lime); }
+  .tl-month.dim { background: rgba(192,215,47,.1); border: 1px solid rgba(192,215,47,.15); border-right: none; }
+  .tl-mname { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; }
+  .tl-month.hot .tl-mname { color: var(--navy); }
+  .tl-month.dim .tl-mname { color: var(--lime); }
+  .tl-msub { font-size: 8px; font-weight: 600; margin-top: 1px; }
+  .tl-month.hot .tl-msub { color: rgba(28,41,56,.6); }
+  .tl-month.dim .tl-msub { color: rgba(255,255,255,.3); }
+  .tl-body {
+    background: var(--navy2); padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,.06); border-left: none;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .tl-title { font-size: 11.5px; font-weight: 700; color: var(--white); margin-bottom: 1px; }
+  .tl-desc { font-size: 10px; font-weight: 500; color: rgba(255,255,255,.35); line-height: 1.4; }
+
+  /* ── FORM PANEL ── */
+  .form-panel {
+    background: var(--navy);
+    border: 1px solid rgba(192,215,47,.2);
+    border-radius: 8px;
+    overflow: hidden;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4), 0 0 0 1px rgba(192,215,47,.06);
+  }
+
+  .form-header {
+    background: var(--lime);
+    padding: 18px 24px;
+  }
+  .form-header-title { font-size: 16px; font-weight: 900; color: var(--navy); line-height: 1.2; }
+  .form-header-sub { font-size: 11px; font-weight: 500; color: rgba(28,41,56,.6); margin-top: 3px; }
+
+  .form-body { padding: 22px 24px; }
+
+  .field { margin-bottom: 16px; }
+  .field:last-of-type { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 9px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,255,255,.4);
+    margin-bottom: 6px;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 4px;
+    padding: 11px 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--white);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input::placeholder { color: rgba(255,255,255,.22); }
+
+  input:focus, select:focus {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 3px rgba(192,215,47,.12);
+  }
+
+  /* Select arrow custom */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid rgba(192,215,47,.7);
+    pointer-events: none;
+  }
+  select option { background: var(--navy2); color: var(--white); }
+  select { cursor: pointer; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn-submit {
+    width: 100%;
+    background: var(--lime);
+    color: var(--navy);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 900;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 15px 20px;
+    border: none; border-radius: 4px; cursor: pointer;
+    margin-top: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity .2s, transform .15s;
+  }
+  .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.5)} }
+  .dot { width: 7px; height: 7px; background: var(--navy); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+
+  .form-note {
+    font-size: 10px; font-weight: 500; color: rgba(255,255,255,.25);
+    text-align: center; margin-top: 12px; line-height: 1.5;
+  }
+
+  /* Estados del formulario */
+  .form-success {
+    display: none;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .success-icon {
+    width: 56px; height: 56px;
+    background: rgba(192,215,47,.12);
+    border: 2px solid var(--lime);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .success-title { font-size: 16px; font-weight: 900; color: var(--white); margin-bottom: 8px; }
+  .success-body { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.45); line-height: 1.65; }
+  .success-body strong { color: rgba(255,255,255,.75); font-weight: 600; }
+
+  .form-error {
+    display: none;
+    background: rgba(210,60,60,.1);
+    border: 1px solid rgba(210,60,60,.25);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 11px; font-weight: 600;
+    color: rgba(255,120,120,.85);
+    margin-top: 12px; line-height: 1.4;
+  }
+
+  /* ── CIERRE COMERCIAL ── */
+  .closing {
+    max-width: 860px; margin: 0 auto;
+    padding: 0 40px 40px;
+    position: relative; z-index: 1;
+  }
+  .closing-bar {
+    background: var(--navy2);
+    border: 1px solid rgba(192,215,47,.12);
+    border-radius: 6px;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .closing-muted { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.3); letter-spacing: 1.5px; text-transform: uppercase; }
+  .closing-highlight { font-size: 11px; font-weight: 700; color: var(--lime); letter-spacing: 1.5px; text-transform: uppercase; }
+  .closing-sep { width: 1px; height: 14px; background: rgba(255,255,255,.12); flex-shrink: 0; }
+
+  /* ── FOOTER ── */
+  .footer {
+    max-width: 860px; margin: 0 auto;
+    padding: 16px 40px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(255,255,255,.05);
+    position: relative; z-index: 1;
+  }
+  .footer-brand { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,.25); }
+  .footer-brand span { color: var(--lime); }
+  .footer-tag { font-size: 10px; color: rgba(255,255,255,.15); font-style: italic; margin-top: 2px; }
+  .footer-contact { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.3); }
+  .footer-contact span { color: var(--lime); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .main { grid-template-columns: 1fr; padding: 24px 20px 48px; }
+    .hero-strip { padding: 32px 20px 28px; }
+    .hero-layout { flex-direction: column; }
+    .deadline-box { min-width: unset; width: 100%; }
+    .topbar { padding: 14px 20px; }
+    .compare { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .closing, .footer { padding-left: 20px; padding-right: 20px; }
+    h1 { font-size: 26px; }
+    .form-panel { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 44 44" fill="none">
+      <rect x="2" y="2" width="9" height="3" fill="#1C2938"/><rect x="2" y="2" width="3" height="9" fill="#1C2938"/>
+      <rect x="33" y="2" width="9" height="3" fill="#1C2938"/><rect x="39" y="2" width="3" height="9" fill="#1C2938"/>
+      <rect x="2" y="39" width="9" height="3" fill="#1C2938"/><rect x="2" y="33" width="3" height="9" fill="#1C2938"/>
+      <rect x="33" y="39" width="9" height="3" fill="#1C2938"/><rect x="39" y="33" width="3" height="9" fill="#1C2938"/>
+      <path d="M22 8C16.477 8 12 12.477 12 18c0 6.627 10 18 10 18s10-11.373 10-18c0-5.523-4.477-10-10-10z" fill="#1C2938"/>
+      <circle cx="22" cy="18" r="5" fill="#C0D72F"/>
+      <circle cx="22" cy="18" r="2.5" fill="#1C2938"/>
+    </svg>
+    <div class="logo-text">publicanos</div>
+  </div>
+  <div class="topbar-badge">Planificación Anticipada · 2026</div>
+</div>
+
+<!-- HERO STRIP -->
+<div class="hero-strip">
+  <div class="eyebrow">
+    <div class="eyebrow-line"></div>
+    <div class="eyebrow-text">Reserva de cupo · Agenda abierta en abril 2026</div>
+  </div>
+  <div class="hero-layout">
+    <div class="hero-left">
+      <h1>Reservá tu cupo para el<br>relevamiento de <em>Publicidad<br>y Propaganda</em></h1>
+      <p class="hero-desc">
+        El relevamiento se realiza en <strong>2026</strong> y constituye el respaldo técnico y jurídico del tributo para el <strong>Ejercicio Fiscal 2027</strong>. La agenda de municipios se cierra el 30 de abril.
+      </p>
+    </div>
+    <div class="deadline-box">
+      <div class="deadline-label">Cierre de agenda</div>
+      <div class="deadline-date">30</div>
+      <div class="deadline-month">Abril 2026</div>
+      <div class="deadline-sub">Cupos limitados</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INFO PANEL -->
+  <div class="info-panel">
+
+    <!-- Calendario -->
+    <div class="info-card">
+      <div class="info-card-label">Calendario de relevamientos · 2026</div>
+      <div class="tl">
+        <div class="tl-row">
+          <div class="tl-month hot">
+            <div class="tl-mname">Abril</div>
+            <div class="tl-msub">Cierra 30/04</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-title">Única ventana de reserva</div>
+            <div class="tl-desc">Coordinación y asignación del mes de ejecución. Sin reserva en abril, no hay incorporación posible.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-month dim">
+            <div class="tl-mname">Mayo–Nov.</div>
+            <div class="tl-msub">Ejecución</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-title">Relevamientos en territorio</div>
+            <div class="tl-desc">Cada municipio tiene asignado un mes exclusivo de trabajo según tamaño y complejidad jurisdiccional.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /info-panel -->
+
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+    <div class="form-header">
+      <div class="form-header-title">Reservar cupo de relevamiento</div>
+      <div class="form-header-sub">Completá los datos y te confirmamos la reserva</div>
+    </div>
+
+    <div class="form-body" id="formBody">
+      <form id="reservaForm" novalidate>
+
+        <div class="field">
+          <label for="municipio">Municipio</label>
+          <input type="text" id="municipio" name="municipio" placeholder="Nombre del municipio" required>
+        </div>
+
+        <div class="field">
+          <label for="provincia">Provincia</label>
+          <input type="text" id="provincia" name="provincia" placeholder="Provincia" required>
+        </div>
+
+        <div class="field">
+          <label for="nombre">Nombre y cargo</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan García — Secretario de Hacienda" required>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" name="telefono" placeholder="+54 ...">
+          </div>
+          <div class="field">
+            <label for="email">Mail de contacto</label>
+            <input type="email" id="email" name="email" placeholder="correo@municipio.gob.ar" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="mes">Mes solicitado para el relevamiento</label>
+          <div class="select-wrap">
+            <select id="mes" name="mes" required>
+              <option value="" disabled selected>Seleccioná un mes</option>
+              <option value="Mayo">Mayo 2026</option>
+              <option value="Junio">Junio 2026</option>
+              <option value="Julio">Julio 2026</option>
+              <option value="Agosto">Agosto 2026</option>
+              <option value="Septiembre">Septiembre 2026</option>
+              <option value="Octubre">Octubre 2026</option>
+              <option value="Noviembre">Noviembre 2026</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <div class="dot"></div>
+          Confirmar reserva
+        </button>
+
+        <div class="form-error" id="formError"></div>
+
+        <p class="form-note">Un asesor comercial se pondrá en contacto a la brevedad para confirmar disponibilidad.</p>
+
+      </form>
+    </div>
+
+    <!-- Estado de éxito -->
+    <div class="form-success" id="formSuccess">
+      <div class="success-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12l4 4 10-10" stroke="#C0D72F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="success-title">¡Reserva recibida!</div>
+      <div class="success-body" id="successMsg"></div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+</div><!-- /main -->
+
+<!-- CIERRE COMERCIAL -->
+<div class="closing">
+  <div class="closing-bar">
+    <span class="closing-muted">Los cupos son limitados</span>
+    <div class="closing-sep"></div>
+    <span class="closing-highlight">No pierda la oportunidad de asegurar la recaudación del próximo ejercicio</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <div class="footer-brand"><span>Publicanos</span> S.A.</div>
+    <div class="footer-tag">Tecnología y estrategia al servicio de la gestión</div>
+  </div>
+  <div class="footer-contact"><span style="color:var(--lime)">📩</span> atencion@publicanos.com.ar</div>
+</div>
+
+<script>
+  // ── CONFIGURACIÓN EMAILJS ──────────────────────────────────────
+  // PASO 1: Reemplazá "TU_PUBLIC_KEY" con tu Public Key de EmailJS
+  // PASO 2: Reemplazá "TU_SERVICE_ID" con tu Service ID de EmailJS
+  // PASO 3: Reemplazá "TU_TEMPLATE_ID" con tu Template ID de EmailJS
+  const EMAILJS_PUBLIC_KEY  = "TU_PUBLIC_KEY";
+  const EMAILJS_SERVICE_ID  = "TU_SERVICE_ID";
+  const EMAILJS_TEMPLATE_ID = "TU_TEMPLATE_ID";
+  // ──────────────────────────────────────────────────────────────
+
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+
+  const form       = document.getElementById('reservaForm');
+  const submitBtn  = document.getElementById('submitBtn');
+  const formError  = document.getElementById('formError');
+  const formBody   = document.getElementById('formBody');
+  const formSuccess = document.getElementById('formSuccess');
+  const successMsg = document.getElementById('successMsg');
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    formError.style.display = 'none';
+
+    // Validación básica
+    const municipio = document.getElementById('municipio').value.trim();
+    const provincia = document.getElementById('provincia').value.trim();
+    const nombre    = document.getElementById('nombre').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const mes       = document.getElementById('mes').value;
+
+    if (!municipio || !provincia || !nombre || !email || !mes) {
+      formError.textContent = 'Por favor completá todos los campos obligatorios.';
+      formError.style.display = 'block';
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      formError.textContent = 'El mail ingresado no es válido.';
+      formError.style.display = 'block';
+      return;
+    }
+
+    // Loading state
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando...';
+
+    const telefono = document.getElementById('telefono').value.trim() || '—';
+    const ahora    = new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
+
+    // Parámetros para la template de EmailJS
+    const templateParams = {
+      municipio,
+      provincia,
+      nombre,
+      email,
+      telefono,
+      mes,
+      fecha_envio: ahora,
+      // Destinatarios internos (se configuran en la template de EmailJS)
+      to_emails: 'gaudioso@publicanos.com.ar, direccion@publicanos.com.ar, atencion@publicanos.com.ar',
+      reply_to: email,
+    };
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+
+      // Mostrar éxito
+      formBody.style.display = 'none';
+      formSuccess.style.display = 'block';
+      successMsg.innerHTML = `
+        La solicitud de reserva del municipio de <strong>${municipio}</strong> para el mes de <strong>${mes}</strong> fue recibida correctamente.<br><br>
+        Un asesor comercial se pondrá en contacto a la brevedad en <strong>${email}</strong> para confirmar disponibilidad y coordinar los próximos pasos.<br><br>
+        Recordá que la agenda cierra el <strong>30 de abril de 2026</strong>.
+      `;
+
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<div class="dot"></div> Confirmar reserva';
+      formError.textContent = 'Hubo un error al enviar el formulario. Por favor intentá nuevamente o contactanos directamente a atencion@publicanos.com.ar';
+      formError.style.display = 'block';
+    }
+  });
+</script>
+
+</body>
+</html>
